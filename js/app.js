@@ -87,7 +87,7 @@
 
 
   // ============ إرسال تلقائي لنتائج الطلاب إلى نموذج المعلم ============
-  const RESULT_FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSd2HoD7yOeDq_zYPh77zNocYpPKsun8K7qMDkh2NzfrtyRZQw/formResponse';
+  const RESULT_FORM_URL = 'https://script.google.com/macros/s/AKfycbwcoFLKI4RVJBuMzBjlJZwXGUCzIpB_QY1MRfTtZHj3s0lHaUKWewFZClXbsfb-PspMgg/exec';
   const RESULT_FIELDS = {
     name: 'entry.792603977', section: 'entry.1519846272', event: 'entry.35954797',
     station: 'entry.1624563698', xp: 'entry.617630669', diagnostic: 'entry.1674310452',
@@ -102,43 +102,23 @@
     let code = '';
     try { code = E.encodeResultCode(state); } catch (e) { /* ignore */ }
     const d = state.diagnostic || {}, m = state.mastery || {};
-    const values = {};
-    values[RESULT_FIELDS.name] = state.student.name || '';
-    values[RESULT_FIELDS.section] = state.student.section || '';
-    values[RESULT_FIELDS.event] = eventLabel;
-    values[RESULT_FIELDS.station] = stationLabel;
-    values[RESULT_FIELDS.xp] = String(state.xp || 0);
-    values[RESULT_FIELDS.diagnostic] = d.completed ? `${d.score}/${d.total} (${d.pct}%)` : '';
-    values[RESULT_FIELDS.mastery] = m.attempts ? `${m.lastPct}% (أفضل: ${m.bestPct}%، محاولات: ${m.attempts})` : '';
-    values[RESULT_FIELDS.code] = code;
-    values[RESULT_FIELDS.details] = JSON.stringify(details || {});
-    values.fvv = '1';
-    values.pageHistory = '0';
+    const payload = {
+      name: state.student.name || '',
+      section: state.student.section || '',
+      event: eventLabel,
+      station: stationLabel,
+      xp: String(state.xp || 0),
+      diagnostic: d.completed ? `${d.score}/${d.total} (${d.pct}%)` : '',
+      mastery: m.attempts ? `${m.lastPct}% (أفضل: ${m.bestPct}%، محاولات: ${m.attempts})` : '',
+      code,
+      details: JSON.stringify(details || {})
+    };
     try {
-      // إرسال عبر نموذج مخفي داخل إطار مخفي: الطريقة التي يقبلها Google Forms من المواقع الثابتة
-      const frameName = 'roboResultFrame';
-      let frame = document.querySelector(`iframe[name="${frameName}"]`);
-      if (!frame) {
-        frame = document.createElement('iframe');
-        frame.name = frameName;
-        frame.style.display = 'none';
-        document.body.appendChild(frame);
-      }
-      const form = document.createElement('form');
-      form.method = 'POST';
-      form.action = RESULT_FORM_URL;
-      form.target = frameName;
-      form.style.display = 'none';
-      Object.entries(values).forEach(([k, v]) => {
-        const input = document.createElement('input');
-        input.type = 'hidden';
-        input.name = k;
-        input.value = v;
-        form.appendChild(input);
-      });
-      document.body.appendChild(form);
-      form.submit();
-      setTimeout(() => form.remove(), 5000);
+      fetch(RESULT_FORM_URL, {
+        method: 'POST', mode: 'no-cors', keepalive: true,
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      }).catch(() => {});
     } catch (e) { /* الإرسال لا يعطّل رحلة الطالب */ }
   }
 
