@@ -131,3 +131,6 @@ button{font:inherit;cursor:pointer}
 body.embed .topbar{padding:6px clamp(12px,3vw,32px)}
 body.embed .topbar .brand{display:none}
 body.embed .foot-sign{display:none}
+body.embed .prog-wrap{flex:none}
+body.embed .prog-label{white-space:nowrap}
+body.embed .progress{flex:none;width:160px}

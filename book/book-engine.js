@@ -240,7 +240,7 @@
   function visible() { return mode === 'spread' ? [2 * cur - 1, 2 * cur].filter(k => k >= 0 && k < N) : [cur]; }
 
   function size() {
-    const vw = stage.clientWidth - 16, vh = Math.max(420, innerHeight - (document.querySelector('.topbar').offsetHeight + document.querySelector('.navbar').offsetHeight + document.querySelector('.foot-sign').offsetHeight + 26));
+    const vw = Math.max(300, stage.clientWidth - 16), vh = Math.max(420, innerHeight - (document.querySelector('.topbar').offsetHeight + document.querySelector('.navbar').offsetHeight + document.querySelector('.foot-sign').offsetHeight + 26));
     const want = innerWidth >= 900 ? 'spread' : 'single';
     if (want === 'spread') { let h = Math.min(vh, 820), w = h * 0.74; if (w * 2 > vw) { w = vw / 2; h = Math.min(vh, w / 0.66); } book.style.width = (w * 2) + 'px'; book.style.height = h + 'px'; }
     else { const w = Math.min(vw, 560), h = Math.min(vh, w / 0.62); book.style.width = w + 'px'; book.style.height = h + 'px'; }
@@ -314,6 +314,8 @@
   stage.addEventListener('pointerup', e => { if (px == null) return; const dx = e.clientX - px, dy = Math.abs(e.clientY - py); px = null; if (Math.abs(dx) > 60 && dy < 60) dx > 0 ? next() : prev(); });
 
   addEventListener('resize', () => { clearTimeout(window.__rz); window.__rz = setTimeout(size, 120); });
+  addEventListener('load', () => { size(); requestAnimationFrame(size); setTimeout(size, 350); });
+  if (window.ResizeObserver) new ResizeObserver(() => { clearTimeout(window.__rz2); window.__rz2 = setTimeout(size, 80); }).observe(stage);
   if (B.onInit) B.onInit(ctxObj);
   cur = 0; size();
   const start = Q.has('reset') ? 0 : S.at; if (start) goPage(start);
