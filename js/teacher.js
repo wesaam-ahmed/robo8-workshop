@@ -71,6 +71,7 @@
     btnLogout.classList.remove('hidden');
     renderTabs();
     renderActiveTab();
+    fetchAutoResults();
   }
 
   function attemptLogin() {
@@ -112,6 +113,39 @@
     tState.records.push(rec);
     return 'added';
   }
+
+
+  // ============ جلب النتائج التلقائية من جدول المعلم ============
+  const AUTO_RESULTS_URL = 'https://script.google.com/macros/s/AKfycbwcoFLKI4RVJBuMzBjlJZwXGUCzIpB_QY1MRfTtZHj3s0lHaUKWewFZClXbsfb-PspMgg/exec';
+  let autoFetchDone = false;
+  async function fetchAutoResults() {
+    const statusEl = document.getElementById('autoFetchStatus');
+    if (statusEl) statusEl.textContent = 'جارٍ جلب النتائج التلقائية…';
+    try {
+      const resp = await fetch(AUTO_RESULTS_URL);
+      const data = await resp.json();
+      const rows = Array.isArray(data.rows) ? data.rows : [];
+      let added = 0, updated = 0, dup = 0, err = 0;
+      rows.forEach(row => {
+        if (!row.code) return;
+        try {
+          const p = E.decodeResultCode(row.code);
+          const res = addDecodedRecord(p, row.code);
+          if (res === 'added') added++;
+          else if (res === 'updated') updated++;
+          else dup++;
+        } catch (e) { err++; }
+      });
+      saveTeacherState();
+      renderActiveTab();
+      autoFetchDone = true;
+      if (statusEl) statusEl.textContent = `النتائج التلقائية: ${rows.length} حدثًا (${added} طالب جديد، ${updated} محدّث)`;
+      if (added || updated) showToast(`وصلت نتائج تلقائية: ${added} جديد، ${updated} محدّث`);
+    } catch (e) {
+      if (statusEl) statusEl.textContent = 'تعذّر جلب النتائج التلقائية، جرّب زر الجلب';
+    }
+  }
+  document.getElementById('btnFetchAuto').addEventListener('click', fetchAutoResults);
 
   document.getElementById('btnImportCodes').addEventListener('click', () => {
     const txt = document.getElementById('codesTextarea').value.trim();
