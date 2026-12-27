@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="author" content="إعداد: أ. وسام أحمد أبو عمرة · إشراف: د. سليمان حرب">
+  <meta name="description" content="ورشة الروبوت – منصة تعلم تكيفي لدرس الرجل الآلي (الروبوت) للصف الثامن الأساسي">
+  <meta name="theme-color" content="#0A2C54">
+  <title>ورشة الروبوت | التكنولوجيا للصف الثامن</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- المقدمة السينمائية (4 ثوانٍ قابلة للتخطي) -->
+  <div id="introOverlay" class="intro-overlay" role="dialog" aria-label="مقدمة ورشة الروبوت">
+    <div class="intro-frame">
+      <div class="intro-badge">BLUEPRINT · UNIT 02 · LESSON 01</div>
+      <svg class="intro-svg" viewBox="0 0 150 170" aria-hidden="true">
+        <line class="draw-accent" x1="75" y1="12" x2="75" y2="28"/>
+        <circle class="draw-fill" cx="75" cy="9" r="5" fill="#FF8A1F"/>
+        <rect class="draw-line" x="52" y="28" width="46" height="28" rx="5"/>
+        <circle class="draw-line" cx="75" cy="42" r="8"/>
+        <rect class="draw-line" x="64" y="56" width="22" height="50"/>
+        <rect class="draw-accent" x="66" y="66" width="18" height="18" rx="2"/>
+        <rect class="draw-line" x="30" y="106" width="90" height="34" rx="6"/>
+        <rect class="draw-accent" x="22" y="112" width="12" height="18" rx="3"/>
+        <rect class="draw-accent" x="116" y="112" width="12" height="18" rx="3"/>
+        <circle class="draw-line" cx="45" cy="150" r="11"/>
+        <circle class="draw-line" cx="105" cy="150" r="11"/>
+        <circle class="draw-line" cx="75" cy="152" r="8"/>
+      </svg>
+      <h1 class="intro-title">ورشة الروبوت</h1>
+      <p class="intro-sub">الرجل الآلي (الروبوت) · الصف الثامن الأساسي</p>
+      <div class="intro-sign">إعداد: أ. وسام أحمد أبو عمرة · إشراف: د. سليمان حرب</div>
+      <div class="intro-bar" aria-hidden="true"><i></i></div>
+      <button id="btnSkipIntro" type="button" class="btn btn-primary">دخول الورشة ←</button>
+    </div>
+  </div>
+
+  <!-- الشريط العلوي -->
+  <header class="topbar" id="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <svg class="brand-logo" viewBox="0 0 48 48" aria-hidden="true">
+          <circle cx="24" cy="24" r="21" fill="none" stroke="#FF8A1F" stroke-width="2.5" stroke-dasharray="6 3"/>
+          <rect x="15" y="14" width="18" height="13" rx="3" fill="none" stroke="#fff" stroke-width="2.2"/>
+          <circle cx="21" cy="20.5" r="2" fill="#7FD1FF"/>
+          <circle cx="27" cy="20.5" r="2" fill="#7FD1FF"/>
+          <path d="M24 14V9M17 31h14v5H17z" stroke="#fff" stroke-width="2.2" fill="none"/>
+          <circle cx="24" cy="8" r="2" fill="#FF8A1F"/>
+        </svg>
+        <div>
+          <div class="brand-title">ورشة الروبوت</div>
+          <div class="brand-sub">الرجل الآلي (الروبوت) · التكنولوجيا للصف الثامن</div>
+        </div>
+      </div>
+
+      <div class="hud-group">
+        <div class="rank-pill" id="hudRank" title="الرتبة الحالية">متدرّب ورشة</div>
+        <div class="xp-pill" title="نقاط الخبرة"><span>XP</span> <span id="hudXp" class="val">0</span></div>
+        <button id="btnSound" type="button" class="icon-btn" aria-label="تبديل الصوت" aria-pressed="false" title="الصوت">🔇</button>
+        <button id="btnSettings" type="button" class="icon-btn" aria-label="لوحة الإعدادات" title="الإعدادات">⚙ الإعدادات</button>
+        <a href="teacher.html" class="icon-btn" title="مكتب كبير المهندسين">لوحة المعلم</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- خريطة الرحلة الحيّة -->
+  <nav class="journey-strip" aria-label="خريطة الرحلة">
+    <ol id="journeyList" class="journey-list"></ol>
+  </nav>
+
+  <!-- مساحة العرض الرئيسية -->
+  <main id="appStage" class="main-wrap" tabindex="-1">
+    <div class="state-box">
+      <div class="gear-spin" aria-hidden="true">⚙</div>
+      <p>جاري تجهيز ورشة المهندس...</p>
+    </div>
+  </main>
+
+  <!-- التذييل الثابت -->
+  <footer class="site-footer" id="siteFooter">
+    إعداد: أ. وسام أحمد أبو عمرة · إشراف: د. سليمان حرب
+  </footer>
+
+  <!-- لوحة الإعدادات -->
+  <div id="settingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <h2 id="settingsTitle" style="margin:0">إعدادات الورشة</h2>
+        <button id="btnCloseSettings" type="button" class="btn" aria-label="إغلاق الإعدادات">✕</button>
+      </div>
+      <div class="field">
+        <label>المظهر</label>
+        <div class="chip-row">
+          <button type="button" class="select-pill" data-set="theme" data-val="light">مخطط نهاري</button>
+          <button type="button" class="select-pill" data-set="theme" data-val="dark">ورشة ليلية</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>حجم الخط</label>
+        <div class="chip-row">
+          <button type="button" class="select-pill" data-set="font" data-val="md">عادي</button>
+          <button type="button" class="select-pill" data-set="font" data-val="lg">كبير</button>
+          <button type="button" class="select-pill" data-set="font" data-val="xl">أكبر</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>خيارات القراءة والحركة</label>
+        <div class="chip-row">
+          <button type="button" class="select-pill" id="togSpacing">تباعد مريح للقراءة</button>
+          <button type="button" class="select-pill" id="togContrast">تباين عالٍ</button>
+          <button type="button" class="select-pill" id="togMotion">إيقاف الحركة</button>
+          <button type="button" class="select-pill" id="togSound">المؤثرات الصوتية</button>
+        </div>
+      </div>
+      <hr style="border:0;border-top:1px solid #C8D7EA;margin:16px 0">
+      <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">
+        <button id="btnNewJourney" type="button" class="btn">بدء رحلة جديدة</button>
+        <button id="btnDoneSettings" type="button" class="btn btn-primary">حفظ وإغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastMsg" class="toast-msg hidden" role="status" aria-live="polite"></div>
+
+  <script src="assets/vendor/lz-string.min.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

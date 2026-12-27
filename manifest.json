@@ -1,0 +1,19 @@
+{
+  "name": "ورشة الروبوت – التعلّم التكيفي",
+  "short_name": "ورشة الروبوت",
+  "description": "موقع تعلّم تكيفي لدرس الرجل الآلي (الروبوت) – الصف الثامن الأساسي",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "dir": "rtl",
+  "lang": "ar",
+  "background_color": "#0A2C54",
+  "theme_color": "#0E3B6E",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
