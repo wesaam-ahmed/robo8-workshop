@@ -205,7 +205,7 @@
     inner.innerHTML = `<div class="kicker">${p.kicker || ''}<span class="focus-tag">${B.focusLabel || 'ركّز هنا'}</span><span class="done-mark">${B.doneLabel || '✓ أُنجزت'}</span></div>
       <h2>${p.title}</h2>${p.html || ''}`;
     if (focus.includes(p.concept)) pg.classList.add('is-focus');
-    if (p.task) { const tk = el('div', 'task'); inner.appendChild(tk); buildTask(tk, p, i); }
+    if (p.task) { const tk = el('div', 'task'); inner.appendChild(tk); try { buildTask(tk, p, i); } catch (e) { tk.innerHTML = '<div class="task-q">نشاط هذه الصفحة</div><p>تعذّر تحميل النشاط، لكن يمكنك متابعة القراءة والانتقال للصفحة التالية.</p>'; } }
     pg.appendChild(inner);
     pg.appendChild(el('div', 'pg-foot', `<span>${esc(B.footLeft || B.title)}</span><span class="pnum">${i}</span>`));
     if (S.done[p.id]) pg.classList.add('is-done');
@@ -316,10 +316,10 @@
   addEventListener('resize', () => { clearTimeout(window.__rz); window.__rz = setTimeout(size, 120); });
   addEventListener('load', () => { size(); requestAnimationFrame(size); setTimeout(size, 350); });
   if (window.ResizeObserver) new ResizeObserver(() => { clearTimeout(window.__rz2); window.__rz2 = setTimeout(size, 80); }).observe(stage);
-  if (B.onInit) B.onInit(ctxObj);
+  try { if (B.onInit) B.onInit(ctxObj); } catch (e) {}
   cur = 0; size();
   const start = Q.has('reset') ? 0 : Math.max(0, Math.min(N - 1, S.at || 0)); if (start) goPage(start);
-  paintProgress();
+  try { paintProgress(); } catch (e) {}
   window.BookAPI = { next, prev, goPage, state: S, reset() { localStorage.removeItem(KEY); location.reload(); }, setFocus(arr) { S.focus = arr; save(); location.reload(); } };
   post('ready', { pages: pages.length });
 })();
