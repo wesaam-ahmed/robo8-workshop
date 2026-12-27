@@ -1,5 +1,5 @@
 /* ============ Service Worker – ورشة الروبوت (العمل دون اتصال) ============ */
-const CACHE_NAME = 'robo8-cache-v1';
+const CACHE_NAME = 'robo8-cache-v2';
 const ASSETS = [
   './',
   './index.html',
@@ -10,6 +10,7 @@ const ASSETS = [
   './css/style.css',
   './js/data.js',
   './js/engine.js',
+  './js/missions.js',
   './js/app.js',
   './js/teacher.js',
   './assets/vendor/lz-string.min.js',

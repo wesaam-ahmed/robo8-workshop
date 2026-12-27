@@ -569,3 +569,161 @@ button{cursor:pointer}
   .main-wrap{max-width:100%;padding:0;margin:0}
   .cert-sheet{box-shadow:none;max-width:100%;width:100%;page-break-inside:avoid}
 }
+
+/* ============ المهمات العملية الثلاث ============ */
+.hidden{display:none!important}
+.missions-shell{padding:22px}
+.missions-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.missions-sub{margin:6px 0 0;color:var(--text-muted);font-size:14.5px;max-width:640px}
+.mission-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+@media (max-width:760px){.mission-cards{grid-template-columns:1fr}}
+.mission-card{
+  min-height:44px;padding:14px;border-radius:8px;text-align:right;color:var(--ink);
+  border:1.5px solid #9BB6D8;background:var(--paper);
+  display:flex;flex-direction:column;gap:4px;align-items:flex-start;
+  transition:border-color .15s,box-shadow .15s,transform .15s;
+}
+.mission-card:hover{border-color:var(--or)}
+.mission-card.active{border-color:var(--or);box-shadow:0 0 0 3px rgba(255,138,31,.3)}
+.mission-card.done{border-color:var(--ok-dark)}
+.mission-icon{font-size:26px;line-height:1}
+.mission-card-title{font-family:Changa,Tajawal,sans-serif;font-weight:700;font-size:17px;color:var(--blue)}
+.mission-card-desc{font-size:13.5px;color:var(--ink2)}
+.mission-card-state{font-size:13px;font-weight:700;color:var(--or-dark)}
+.mission-card.done .mission-card-state{color:var(--ok-dark)}
+.mission-area{
+  border-radius:8px;padding:18px;color:var(--ink);
+  border:1.5px solid #C8D7EA;
+  background:
+    linear-gradient(rgba(30,90,168,.08) 1px,transparent 1px) 0 0/20px 20px,
+    linear-gradient(90deg,rgba(30,90,168,.08) 1px,transparent 1px) 0 0/20px 20px,
+    var(--paper);
+}
+[data-theme="dark"] .mission-area{border-color:rgba(127,209,255,.3)}
+.mission-head h3{margin:0 0 4px;color:var(--blue);font-size:20px}
+.mission-head p{margin:0 0 14px;color:var(--ink2)}
+.missions-nav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:16px}
+.mission-feedback{
+  display:none;margin:12px 0;padding:12px 14px;border-radius:6px;font-weight:700;
+  background:var(--paper-alt);border:1px solid #D8CFB5;border-inline-start:5px solid var(--blue);color:var(--ink);
+}
+.mission-feedback.show{display:block}
+.mission-feedback.ok{border-inline-start-color:var(--ok-dark);background:#E7F8EE;color:#0A4A2B}
+.mission-feedback.bad{border-inline-start-color:#D8A400;background:#FFF5D6;color:#5C4300}
+.mission-progress-line{font-weight:700;margin:10px 0;color:var(--ink)}
+.mission-actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+
+/* مخطط الروبوت المشترك (التجميع + الضغط على الجزء) */
+.assemble-grid,.hotspot-grid{display:grid;grid-template-columns:minmax(260px,380px) 1fr;gap:20px;align-items:start}
+@media (max-width:760px){.assemble-grid,.hotspot-grid{grid-template-columns:1fr}}
+.robot-diagram{
+  position:relative;width:100%;max-width:380px;margin:0 auto;aspect-ratio:200/260;
+  border-radius:8px;border:1.5px solid rgba(127,209,255,.45);
+  background:
+    linear-gradient(rgba(127,209,255,.12) 1px,transparent 1px) 0 0/24px 24px,
+    linear-gradient(90deg,rgba(127,209,255,.12) 1px,transparent 1px) 0 0/24px 24px,
+    rgba(10,44,84,.92);
+}
+.robot-outline{position:absolute;inset:0;width:100%;height:100%}
+.robot-outline line,.robot-outline rect,.robot-outline circle{
+  fill:rgba(127,209,255,.07);stroke:#7FD1FF;stroke-width:2;
+}
+.parts-side h4{margin:0 0 10px;color:var(--blue)}
+.parts-tray{display:flex;flex-wrap:wrap;gap:8px}
+.part-chip{
+  min-height:48px;padding:10px 14px;border-radius:6px;font-weight:700;color:var(--ink);
+  border:1.5px solid #9BB6D8;background:var(--paper-alt);
+  box-shadow:2px 2px 0 #C9D8EC;touch-action:none;user-select:none;
+}
+.part-chip:hover:not(:disabled){border-color:var(--or)}
+.part-chip.selected{border-color:var(--or);background:#FFF3E6;color:#1A2636;box-shadow:0 0 0 3px rgba(255,138,31,.3)}
+.part-chip.used{opacity:.4;text-decoration:line-through}
+.part-chip:disabled{cursor:default}
+
+.mission-slot{
+  position:absolute;transform:translate(-50%,-50%);z-index:2;
+  min-width:104px;min-height:52px;padding:6px 8px;border-radius:8px;
+  border:2px dashed var(--or2);background:rgba(7,31,61,.82);color:#EAF4FF;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  font-size:13px;font-weight:700;line-height:1.3;text-align:center;
+  transition:border-color .15s,background .15s,box-shadow .15s;
+}
+.mission-slot:hover:not(:disabled),.mission-slot.hot{border-color:var(--or);background:rgba(255,138,31,.3);box-shadow:0 0 0 3px rgba(255,138,31,.35)}
+.mission-slot.filled{border-style:solid;border-color:var(--ok);background:rgba(10,122,69,.85);color:#fff;cursor:default}
+.slot-icon{font-size:20px;line-height:1}
+.slot-sensors{left:50%;top:21%}
+.slot-controller{left:50%;top:46%}
+.slot-power{left:82%;top:62%}
+.slot-motor{left:50%;top:76%}
+@media (max-width:420px){.mission-slot{min-width:88px;font-size:12px}}
+
+/* برمجة شاكي */
+.shakey-grid-wrap{display:grid;grid-template-columns:minmax(280px,460px) 1fr;gap:20px;align-items:start}
+@media (max-width:860px){.shakey-grid-wrap{grid-template-columns:1fr}}
+.shakey-board{
+  display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:10px;border-radius:8px;
+  border:1.5px solid rgba(127,209,255,.45);
+  background:
+    linear-gradient(rgba(127,209,255,.1) 1px,transparent 1px) 0 0/24px 24px,
+    linear-gradient(90deg,rgba(127,209,255,.1) 1px,transparent 1px) 0 0/24px 24px,
+    rgba(10,44,84,.92);
+}
+.shakey-cell{
+  aspect-ratio:1;border-radius:6px;display:grid;place-items:center;font-size:clamp(22px,4.5vw,34px);
+  border:1px solid rgba(127,209,255,.35);background:rgba(255,255,255,.05);
+}
+.shakey-cell.goal{border-color:var(--warn);background:rgba(255,210,63,.18)}
+.shakey-cell.obstacle{background:rgba(217,72,59,.18)}
+.shakey-cell.robot{border-color:var(--or);background:rgba(255,138,31,.22)}
+.cell-robot{position:relative;line-height:1}
+.cell-robot i{
+  position:absolute;inset-inline-end:-14px;top:-8px;font-style:normal;font-size:15px;font-weight:700;
+  color:#fff;background:var(--or);border-radius:50%;width:20px;height:20px;display:grid;place-items:center;
+}
+.shakey-side h4{margin:0 0 8px;color:var(--blue)}
+.cmd-palette{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.cmd-btn{
+  min-height:48px;padding:10px 14px;border-radius:6px;font-weight:700;color:#fff;
+  border:1.5px solid var(--blue);background:var(--blue);box-shadow:2px 2px 0 #0E3B6E;
+}
+.cmd-btn:hover:not(:disabled){background:#2A6CC4}
+.cmd-btn:disabled{opacity:.45;cursor:not-allowed}
+.program-list{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px;min-height:44px}
+.program-chip{
+  padding:8px 12px;border-radius:6px;font-weight:700;font-size:14px;color:var(--ink);
+  border:1.5px solid #9BB6D8;background:var(--paper-alt);
+}
+.program-chip .num{color:var(--blue)}
+.program-chip.active{border-color:var(--or);background:#FFF3E6;color:#1A2636;box-shadow:0 0 0 3px rgba(255,138,31,.35)}
+.program-empty{color:var(--ink2);font-size:14px;padding:10px 0}
+.shakey-hint{
+  margin-top:10px;padding:12px 14px;border-radius:6px;font-weight:700;
+  background:rgba(14,59,110,.92);color:#EAF4FF;border:1.5px solid rgba(127,209,255,.45);
+}
+
+/* الضغط على الجزء الصحيح */
+.hot-part{
+  position:absolute;transform:translate(-50%,-50%);z-index:2;
+  min-width:96px;min-height:52px;padding:6px 8px;border-radius:8px;
+  border:2px solid rgba(127,209,255,.7);background:rgba(7,31,61,.88);color:#EAF4FF;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  font-size:12.5px;font-weight:700;line-height:1.3;text-align:center;
+  transition:border-color .15s,background .15s,box-shadow .15s;
+}
+.hot-part span:first-child{font-size:19px;line-height:1.1}
+.hot-part:hover{border-color:var(--or);box-shadow:0 0 0 3px rgba(255,138,31,.35)}
+.hot-part.correct{border-color:var(--ok);background:rgba(10,122,69,.9);color:#fff}
+.hot-part.wrong{border-color:var(--err);background:rgba(217,72,59,.85);color:#fff;animation:mission-shake .4s}
+@keyframes mission-shake{20%,60%{transform:translate(calc(-50% - 5px),-50%)}40%,80%{transform:translate(calc(-50% + 5px),-50%)}}
+.hot-antenna{left:50%;top:7%}
+.hot-sensors{left:50%;top:23%}
+.hot-controller{left:50%;top:45%}
+.hot-power{left:80%;top:61%}
+.hot-arm{left:16%;top:55%}
+.hot-motor{left:50%;top:80%}
+@media (max-width:420px){.hot-part{min-width:80px;font-size:11.5px}}
+.hot-question{font-size:clamp(17px,2vw,20px);font-weight:700;color:var(--ink);margin:10px 0}
+.hot-dots{display:flex;gap:8px;margin:8px 0}
+.hot-dots i{width:16px;height:16px;border-radius:50%;border:2px solid #9BB6D8;background:transparent}
+.hot-dots i.on{border-color:var(--or);background:var(--or)}
+.hot-dots i.done{border-color:var(--ok-dark);background:var(--ok)}

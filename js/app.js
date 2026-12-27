@@ -20,6 +20,7 @@
     { id: 'diagnostic', label: 'الاختبار القبلي' },
     { id: 'book', label: 'دفتر المهندس 3D' },
     { id: 'levels', label: 'مراحل البناء' },
+    { id: 'missions', label: 'المهمات العملية' },
     { id: 'mastery', label: 'اختبار الإتقان' },
     { id: 'certificate', label: 'الشهادة' },
     { id: 'code', label: 'رمز النتيجة' }
@@ -101,6 +102,7 @@
     if (id === 'diagnostic') return state.diagnostic.completed;
     if (id === 'book') return state.book.completed;
     if (id === 'levels') return state.levels.completedLevels.some(l => l >= 3);
+    if (id === 'missions') return ['assemble', 'shakey', 'hotspot'].every(m => state.missions && state.missions.completed && state.missions.completed[m]);
     if (id === 'mastery') return state.mastery.completed;
     if (id === 'certificate') return state.mastery.completed;
     if (id === 'code') return state.mastery.completed;
@@ -621,7 +623,7 @@
           <span class="screw tr"></span><span class="screw tl"></span><span class="screw br"></span><span class="screw bl"></span>
           <span class="kicker">WORKSHOP ENTRY · 01</span>
           <h2>بطاقة المهندس المتدرّب</h2>
-          <p>مرحبًا بك في <strong>ورشة الروبوت</strong>! ستتعلّم اليوم درس <em>«الرجل الآلي (الروبوت)»</em> وتجمّع روبوتك قطعة قطعة عبر 7 محطات.</p>
+          <p>مرحبًا بك في <strong>ورشة الروبوت</strong>! ستتعلّم اليوم درس <em>«الرجل الآلي (الروبوت)»</em> وتجمّع روبوتك قطعة قطعة عبر 8 محطات.</p>
           <div class="field">
             <label for="inpName">الاسم الثلاثي للطالب</label>
             <input id="inpName" class="input-box" type="text" maxlength="50" placeholder="مثال: أحمد محمد علي" value="${s.name || ''}">
@@ -939,7 +941,7 @@
     // سجل المتعلم بعد إنهاء المستوى
     if (levelSession.showReflection) {
       const passed = levelSession.correct >= 5;
-      const canFinishToMastery = passed && curLvl >= 3;
+      const canGoMissions = passed && curLvl >= 3;
       mainArea.innerHTML = `
         <div class="paper-card">
           <span class="kicker">سجل المتعلم · نهاية المستوى ${curLvl}</span>
@@ -956,7 +958,7 @@
           <div style="display:flex;gap:10px;flex-wrap:wrap">
             ${!passed ? `<button id="btnRetryLvl" type="button" class="btn btn-primary">إعادة المحاولة في هذا المستوى</button>` : ''}
             ${passed && curLvl < 4 ? `<button id="btnNextLvl" type="button" class="btn btn-primary">الصعود للمستوى الأعلى ←</button>` : ''}
-            ${canFinishToMastery ? `<button id="btnGoMastery" type="button" class="btn btn-ok">الانتقال إلى اختبار الإتقان ←</button>` : ''}
+            ${canGoMissions ? `<button id="btnGoMissions" type="button" class="btn btn-ok">الانتقال إلى المهمات العملية ←</button>` : ''}
           </div>
         </div>
       `;
@@ -988,10 +990,10 @@
         renderLevels();
       });
 
-      const mastBtn = document.getElementById('btnGoMastery');
-      if (mastBtn) mastBtn.addEventListener('click', () => {
+      const missionsBtn = document.getElementById('btnGoMissions');
+      if (missionsBtn) missionsBtn.addEventListener('click', () => {
         saveRef();
-        goStep('mastery');
+        goStep('missions');
       });
       return;
     }
@@ -1076,7 +1078,35 @@
     backdrop.querySelector('#closeRefBook').addEventListener('click', () => backdrop.remove());
   }
 
-  // ============ 5. اختبار الإتقان (10 أسئلة، 80%) ============
+  // ============ 5. المهمات العملية الثلاث ============
+  function renderMissions() {
+    if (!state.missions) state.missions = { completed: {}, xpAwarded: {} };
+    if (!state.missions.completed) state.missions.completed = {};
+    if (!state.missions.xpAwarded) state.missions.xpAwarded = {};
+    window.ROBO_MISSIONS.render(stage, {
+      isDemo: IS_DEMO,
+      completed: state.missions.completed,
+      completeMission: (id) => {
+        const first = !state.missions.completed[id];
+        state.missions.completed[id] = true;
+        if (first && !state.missions.xpAwarded[id]) {
+          state.missions.xpAwarded[id] = true;
+          E.saveState(state);
+          addXp(30);
+          showToast('أنجزت مهمة عملية! +30 XP');
+        } else {
+          E.saveState(state);
+          updateHud();
+        }
+        return first;
+      },
+      goStep,
+      toast: showToast,
+      playTone: (type) => E.playTone(type, state.settings.sound)
+    });
+  }
+
+  // ============ 6. اختبار الإتقان (10 أسئلة، 80%) ============
   let masterySession = { questions: [], qIdx: 0, answers: [] };
 
   function renderMastery() {
@@ -1281,6 +1311,7 @@
     else if (state.step === 'diagnostic') renderDiagnostic();
     else if (state.step === 'book') renderBook();
     else if (state.step === 'levels') renderLevels();
+    else if (state.step === 'missions') renderMissions();
     else if (state.step === 'mastery') renderMastery();
     else renderCertificateAndCode();
   }

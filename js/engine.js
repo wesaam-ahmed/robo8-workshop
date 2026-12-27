@@ -42,6 +42,10 @@
       remedialShown: [],
       reflections: {}
     },
+    missions: {
+      completed: {},
+      xpAwarded: {}
+    },
     mastery: {
       completed: false,
       attempts: 0,
@@ -87,6 +91,12 @@
         diagnostic: { ...base.diagnostic, ...(parsed.diagnostic || {}) },
         book: { ...base.book, ...(parsed.book || {}) },
         levels: { ...base.levels, ...(parsed.levels || {}) },
+        missions: {
+          ...base.missions,
+          ...(parsed.missions || {}),
+          completed: { ...base.missions.completed, ...((parsed.missions || {}).completed || {}) },
+          xpAwarded: { ...base.missions.xpAwarded, ...((parsed.missions || {}).xpAwarded || {}) }
+        },
         mastery: { ...base.mastery, ...(parsed.mastery || {}) },
         settings: { ...base.settings, ...(parsed.settings || {}) }
       };
@@ -269,6 +279,7 @@
         ref: state.levels.reflections,
         ans: state.levels.answers
       },
+      mi: state.missions || { completed: {}, xpAwarded: {} },
       ms: state.mastery,
       cid: state.certId
     };

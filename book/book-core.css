@@ -125,3 +125,9 @@ button{font:inherit;cursor:pointer}
 }
 .nav-btn{white-space:nowrap}
 @media (max-width:640px){.nav-btn span{display:none}.nav-btn{padding:0 12px}.pg-foot span:first-child{visibility:hidden}}
+
+/* وضع التضمين داخل التطبيق: الشريط العلوي للمضيف يعرض العنوان أصلًا،
+   فنخفي علامة الكتاب المكررة ونبقي شريط التقدم والصوت فقط */
+body.embed .topbar{padding:6px clamp(12px,3vw,32px)}
+body.embed .topbar .brand{display:none}
+body.embed .foot-sign{display:none}
