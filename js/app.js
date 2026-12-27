@@ -102,18 +102,43 @@
     let code = '';
     try { code = E.encodeResultCode(state); } catch (e) { /* ignore */ }
     const d = state.diagnostic || {}, m = state.mastery || {};
-    const body = new URLSearchParams();
-    body.set(RESULT_FIELDS.name, state.student.name || '');
-    body.set(RESULT_FIELDS.section, state.student.section || '');
-    body.set(RESULT_FIELDS.event, eventLabel);
-    body.set(RESULT_FIELDS.station, stationLabel);
-    body.set(RESULT_FIELDS.xp, String(state.xp || 0));
-    body.set(RESULT_FIELDS.diagnostic, d.completed ? `${d.score}/${d.total} (${d.pct}%)` : '');
-    body.set(RESULT_FIELDS.mastery, m.attempts ? `${m.lastPct}% (أفضل: ${m.bestPct}%، محاولات: ${m.attempts})` : '');
-    body.set(RESULT_FIELDS.code, code);
-    body.set(RESULT_FIELDS.details, JSON.stringify(details || {}));
+    const values = {};
+    values[RESULT_FIELDS.name] = state.student.name || '';
+    values[RESULT_FIELDS.section] = state.student.section || '';
+    values[RESULT_FIELDS.event] = eventLabel;
+    values[RESULT_FIELDS.station] = stationLabel;
+    values[RESULT_FIELDS.xp] = String(state.xp || 0);
+    values[RESULT_FIELDS.diagnostic] = d.completed ? `${d.score}/${d.total} (${d.pct}%)` : '';
+    values[RESULT_FIELDS.mastery] = m.attempts ? `${m.lastPct}% (أفضل: ${m.bestPct}%، محاولات: ${m.attempts})` : '';
+    values[RESULT_FIELDS.code] = code;
+    values[RESULT_FIELDS.details] = JSON.stringify(details || {});
+    values.fvv = '1';
+    values.pageHistory = '0';
     try {
-      fetch(RESULT_FORM_URL, { method: 'POST', mode: 'no-cors', body }).catch(() => {});
+      // إرسال عبر نموذج مخفي داخل إطار مخفي: الطريقة التي يقبلها Google Forms من المواقع الثابتة
+      const frameName = 'roboResultFrame';
+      let frame = document.querySelector(`iframe[name="${frameName}"]`);
+      if (!frame) {
+        frame = document.createElement('iframe');
+        frame.name = frameName;
+        frame.style.display = 'none';
+        document.body.appendChild(frame);
+      }
+      const form = document.createElement('form');
+      form.method = 'POST';
+      form.action = RESULT_FORM_URL;
+      form.target = frameName;
+      form.style.display = 'none';
+      Object.entries(values).forEach(([k, v]) => {
+        const input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = k;
+        input.value = v;
+        form.appendChild(input);
+      });
+      document.body.appendChild(form);
+      form.submit();
+      setTimeout(() => form.remove(), 5000);
     } catch (e) { /* الإرسال لا يعطّل رحلة الطالب */ }
   }
 
