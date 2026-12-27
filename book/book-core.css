@@ -134,3 +134,9 @@ body.embed .foot-sign{display:none}
 body.embed .prog-wrap{flex:none}
 body.embed .prog-label{white-space:nowrap}
 body.embed .progress{flex:none;width:160px}
+
+body.embed .book{min-width:min(92vw,340px);min-height:420px}
+body.embed .single .sp{opacity:1;transform:none}
+body.embed .dots{display:flex!important}
+body.embed .pcount{display:none!important}
+body.embed .robot-dock{display:none}
