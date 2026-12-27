@@ -55,6 +55,7 @@
       weakConcepts: []
     },
     certId: '',
+    sentResults: {},
     settings: {
       theme: 'light',
       font: 'md',
@@ -98,6 +99,7 @@
           xpAwarded: { ...base.missions.xpAwarded, ...((parsed.missions || {}).xpAwarded || {}) }
         },
         mastery: { ...base.mastery, ...(parsed.mastery || {}) },
+        sentResults: { ...(parsed.sentResults || {}) },
         settings: { ...base.settings, ...(parsed.settings || {}) }
       };
     } catch (e) {

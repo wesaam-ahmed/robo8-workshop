@@ -85,6 +85,38 @@
     }
   }
 
+
+  // ============ إرسال تلقائي لنتائج الطلاب إلى نموذج المعلم ============
+  const RESULT_FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSd2HoD7yOeDq_zYPh77zNocYpPKsun8K7qMDkh2NzfrtyRZQw/formResponse';
+  const RESULT_FIELDS = {
+    name: 'entry.792603977', section: 'entry.1519846272', event: 'entry.35954797',
+    station: 'entry.1624563698', xp: 'entry.617630669', diagnostic: 'entry.1674310452',
+    mastery: 'entry.1515534531', code: 'entry.854740854', details: 'entry.897940922'
+  };
+  function sendResult(eventLabel, stationLabel, dedupeKey, details) {
+    if (IS_DEMO || !state.student.name) return;
+    if (!state.sentResults) state.sentResults = {};
+    if (state.sentResults[dedupeKey]) return;
+    state.sentResults[dedupeKey] = new Date().toISOString();
+    E.saveState(state);
+    let code = '';
+    try { code = E.encodeResultCode(state); } catch (e) { /* ignore */ }
+    const d = state.diagnostic || {}, m = state.mastery || {};
+    const body = new URLSearchParams();
+    body.set(RESULT_FIELDS.name, state.student.name || '');
+    body.set(RESULT_FIELDS.section, state.student.section || '');
+    body.set(RESULT_FIELDS.event, eventLabel);
+    body.set(RESULT_FIELDS.station, stationLabel);
+    body.set(RESULT_FIELDS.xp, String(state.xp || 0));
+    body.set(RESULT_FIELDS.diagnostic, d.completed ? `${d.score}/${d.total} (${d.pct}%)` : '');
+    body.set(RESULT_FIELDS.mastery, m.attempts ? `${m.lastPct}% (أفضل: ${m.bestPct}%، محاولات: ${m.attempts})` : '');
+    body.set(RESULT_FIELDS.code, code);
+    body.set(RESULT_FIELDS.details, JSON.stringify(details || {}));
+    try {
+      fetch(RESULT_FORM_URL, { method: 'POST', mode: 'no-cors', body }).catch(() => {});
+    } catch (e) { /* الإرسال لا يعطّل رحلة الطالب */ }
+  }
+
   function currentRankObj() {
     const lvl = state.levels.current || state.diagnostic.startLevel || 1;
     return DATA.ranks.find(r => r.id === lvl) || DATA.ranks[0];
@@ -765,6 +797,8 @@
     if (!state.levels.pathHistory.length) state.levels.pathHistory.push({ level: startLvl, at: new Date().toISOString(), reason: 'diagnostic' });
     addXp(score * 15 + 20);
     E.saveState(state);
+    sendResult('إتمام الاختبار القبلي', 'الاختبار القبلي', `diagnostic:${score}/${total}`,
+      { startLevel: startLvl, weakConcepts: weak.map(c => DATA.meta.concepts[c]) });
     renderDiagnosticSummary();
   }
 
@@ -855,6 +889,8 @@
         state.book.totalSeconds = m.totalSeconds || 0;
         addXp(50);
         E.saveState(state);
+        sendResult('إتمام دفتر المهندس', 'دفتر المهندس 3D', 'book',
+          { totalSeconds: state.book.totalSeconds, pagesDone: Object.keys(state.book.pages || {}).length });
         const btn = document.getElementById('btnProceedLevels');
         if (btn) {
           btn.disabled = false;
@@ -1100,6 +1136,9 @@
           E.saveState(state);
           updateHud();
         }
+        if (['assemble', 'shakey', 'hotspot'].every(k => state.missions.completed[k])) {
+          sendResult('إتمام المهمات العملية الثلاث', 'المهمات العملية', 'missions', { missions: state.missions.completed });
+        }
         return first;
       },
       goStep,
@@ -1143,11 +1182,15 @@
         addXp(100);
         E.playTone('fanfare', state.settings.sound);
         E.saveState(state);
+        sendResult('اجتياز اختبار الإتقان', 'اختبار الإتقان', `mastery:${state.mastery.attempts}:${pct}`,
+          { score, total: qList.length, certId: state.certId, weakConcepts: weak.map(c => DATA.meta.concepts[c]) });
         goStep('certificate');
         return;
       }
 
       E.saveState(state);
+      sendResult('محاولة اختبار إتقان لم تُجتز بعد', 'اختبار الإتقان', `mastery:${state.mastery.attempts}:${pct}`,
+        { score, total: qList.length, weakConcepts: weak.map(c => DATA.meta.concepts[c]) });
       stage.innerHTML = `
         <div class="paper-card">
           <span class="kicker">MASTERY CHECK · ${pct}%</span>
