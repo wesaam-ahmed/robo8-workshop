@@ -114,11 +114,8 @@
       details: JSON.stringify(details || {})
     };
     try {
-      fetch(RESULT_FORM_URL, {
-        method: 'POST', mode: 'no-cors', keepalive: true,
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(payload)
-      }).catch(() => {});
+      const beacon = new Image();
+      beacon.src = RESULT_FORM_URL + '?data=' + encodeURIComponent(JSON.stringify(payload));
     } catch (e) { /* الإرسال لا يعطّل رحلة الطالب */ }
   }
 
