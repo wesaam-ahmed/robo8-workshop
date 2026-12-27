@@ -122,8 +122,16 @@
     const statusEl = document.getElementById('autoFetchStatus');
     if (statusEl) statusEl.textContent = 'جارٍ جلب النتائج التلقائية…';
     try {
-      const resp = await fetch(AUTO_RESULTS_URL);
-      const data = await resp.json();
+      const data = await new Promise((resolve, reject) => {
+        const cb = 'roboAutoCb' + Date.now();
+        const script = document.createElement('script');
+        const timer = setTimeout(() => { cleanup(); reject(new Error('timeout')); }, 20000);
+        function cleanup() { clearTimeout(timer); delete window[cb]; script.remove(); }
+        window[cb] = (d) => { cleanup(); resolve(d); };
+        script.onerror = () => { cleanup(); reject(new Error('load')); };
+        script.src = AUTO_RESULTS_URL + '?callback=' + cb;
+        document.body.appendChild(script);
+      });
       const rows = Array.isArray(data.rows) ? data.rows : [];
       let added = 0, updated = 0, dup = 0, err = 0;
       rows.forEach(row => {
