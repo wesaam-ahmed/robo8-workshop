@@ -624,6 +624,7 @@
           <span class="kicker">WORKSHOP ENTRY · 01</span>
           <h2>بطاقة المهندس المتدرّب</h2>
           <p>مرحبًا بك في <strong>ورشة الروبوت</strong>! ستتعلّم اليوم درس <em>«الرجل الآلي (الروبوت)»</em> وتجمّع روبوتك قطعة قطعة عبر 8 محطات.</p>
+          ${(s.name && (state.xp > 0 || state.step !== 'welcome' || state.diagnostic.completed)) ? `<div class="callout" style="margin:10px 0"><strong>تقدّمك محفوظ على هذا الجهاز ✓</strong><p style="margin:6px 0">مرحبًا بعودتك يا ${s.name} — وصلت إلى محطة «${(STATIONS.find(x => x.id === state.step) || {}).label || 'البداية'}» ومعك ${state.xp} XP.</p><button id="btnResumeJourney" type="button" class="btn btn-primary">أكمل من حيث وصلت ←</button></div>` : '<p style="font-size:13px;opacity:.85">تقدّمك يُحفظ تلقائيًا على هذا الجهاز، فإذا أغلقت الصفحة ورجعت ستكمل من حيث وصلت.</p>'}
           <div class="field">
             <label for="inpName">الاسم الثلاثي للطالب</label>
             <input id="inpName" class="input-box" type="text" maxlength="50" placeholder="مثال: أحمد محمد علي" value="${s.name || ''}">
@@ -687,6 +688,8 @@
       avGrid.appendChild(b);
     });
 
+    const resumeBtn = document.getElementById('btnResumeJourney');
+    if (resumeBtn) resumeBtn.addEventListener('click', () => goStep(state.step && state.step !== 'welcome' ? state.step : (state.diagnostic.completed ? 'book' : 'diagnostic')));
     document.getElementById('btnStartJourney').addEventListener('click', () => {
       const nameVal = document.getElementById('inpName').value.trim();
       const errBox = document.getElementById('welcomeErr');
@@ -795,8 +798,7 @@
   function renderBook() {
     const focus = (state.diagnostic.weakConcepts || []).join(',');
     const nameParam = encodeURIComponent(state.student.name || 'المتعلّم');
-    const resetParam = !state.book.completed && Object.keys(state.book.pages || {}).length === 0 ? '&reset=1' : '';
-    const src = `book/index.html?embed=1&name=${nameParam}&focus=${encodeURIComponent(focus)}${resetParam}`;
+    const src = `book/index.html?embed=1&name=${nameParam}&focus=${encodeURIComponent(focus)}`;
 
     stage.innerHTML = `
       <div class="book-shell">
@@ -1317,6 +1319,8 @@
   }
 
   applySettings();
+  document.addEventListener('visibilitychange', () => { if (document.hidden) E.saveState(state); });
+  window.addEventListener('beforeunload', () => E.saveState(state));
   initSettingsUI();
   initIntro();
   updateHud();

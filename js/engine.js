@@ -107,6 +107,7 @@
 
   function saveState(state) {
     try {
+      state.lastSavedAt = new Date().toISOString();
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch (e) { /* ignore quota errors */ }
   }
