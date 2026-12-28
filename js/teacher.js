@@ -64,14 +64,18 @@
     });
   }
 
-  function unlockDashboard() {
-    sessionStorage.setItem(SESSION_AUTH, '1');
+  function initDashboard(fetchAuto) {
     loginGate.style.display = 'none';
     dashboardShell.style.display = 'block';
     btnLogout.classList.remove('hidden');
     renderTabs();
     renderActiveTab();
-    fetchAutoResults();
+    if (fetchAuto) fetchAutoResults();
+  }
+
+  function unlockDashboard() {
+    sessionStorage.setItem(SESSION_AUTH, '1');
+    initDashboard(true);
   }
 
   function attemptLogin() {
@@ -92,10 +96,6 @@
     sessionStorage.removeItem(SESSION_AUTH);
     location.reload();
   });
-
-  if (sessionStorage.getItem(SESSION_AUTH) === '1') {
-    unlockDashboard();
-  }
 
   // ============ استيراد الرموز ومنع التكرار ============
   function addDecodedRecord(payload, rawCode) {
@@ -145,11 +145,12 @@
         } catch (e) { err++; }
       });
       saveTeacherState();
-      renderActiveTab();
+      initDashboard(false);
       autoFetchDone = true;
       if (statusEl) statusEl.textContent = `النتائج التلقائية: ${rows.length} حدثًا (${added} طالب جديد، ${updated} محدّث)`;
       if (added || updated) showToast(`وصلت نتائج تلقائية: ${added} جديد، ${updated} محدّث`);
     } catch (e) {
+      initDashboard(false);
       if (statusEl) statusEl.textContent = 'تعذّر جلب النتائج التلقائية، جرّب زر الجلب';
     }
   }
@@ -170,7 +171,7 @@
       } catch (e) { err++; }
     });
     saveTeacherState();
-    renderActiveTab();
+    initDashboard(false);
     showToast(`تم الاستيراد: ${added} جديد، ${updated} محدّث، ${dup} مكرر، ${err} غير صالح`);
   });
 
@@ -192,7 +193,7 @@
       } catch (e) { err++; }
     }
     saveTeacherState();
-    renderActiveTab();
+    initDashboard(false);
     showToast(`تمت معالجة الملفات: ${added} سجل مقبول${err ? `، ${err} ملف غير صالح` : ''}`);
   }
 
@@ -290,7 +291,7 @@
   function avg(arr) { return arr.length ? Math.round((arr.reduce((a, b) => a + b, 0) / arr.length) * 10) / 10 : 0; }
 
   function hakeGain(pre, post) {
-    if (pre >= 100) return 0;
+    if (post === null || post === undefined || pre >= 100) return null;
     return Math.round(((post - pre) / (100 - pre)) * 100) / 100;
   }
 
@@ -361,13 +362,15 @@
   // 1. نظرة عامة
   function renderOverview(el, recs) {
     const completed = recs.filter(r => r.ms && r.ms.completed);
+    const postRecs = recs.filter(r => r.ms && (r.ms.attempts > 0 || r.ms.completed));
     const avgPre = avg(recs.map(r => r.dg.pct || 0));
-    const avgPost = avg(recs.map(r => r.ms.bestPct || 0));
-    const hake = hakeGain(avgPre, avgPost);
+    const avgPrePost = postRecs.length ? avg(postRecs.map(r => r.dg.pct || 0)) : null;
+    const avgPost = postRecs.length ? avg(postRecs.map(r => r.ms.bestPct || 0)) : null;
+    const hake = postRecs.length ? hakeGain(avgPrePost, avgPost) : null;
     const masteryRate = Math.round((completed.length / recs.length) * 100);
     const avgMins = avg(recs.map(r => Math.max(1, Math.round((new Date(r.ft) - new Date(r.st)) / 60000))));
 
-    const bars = recs.slice(0, 16).map(r => `
+    const bars = postRecs.slice(0, 16).map(r => `
       <div style="display:grid;grid-template-columns:130px 1fr 75px;gap:8px;align-items:center;margin-bottom:6px;font-size:13px">
         <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${r.s.name}</span>
         <div style="display:grid;gap:3px">
@@ -383,15 +386,15 @@
         <div class="kpi-card"><div class="k-val num">${recs.length}</div><div class="k-lbl">عدد الطلاب</div></div>
         <div class="kpi-card"><div class="k-val num">${completed.length} (${masteryRate}%)</div><div class="k-lbl">نسبة الإتقان</div></div>
         <div class="kpi-card"><div class="k-val num">${avgPre}%</div><div class="k-lbl">متوسط القبلي</div></div>
-        <div class="kpi-card"><div class="k-val num">${avgPost}%</div><div class="k-lbl">متوسط البعدي</div></div>
-        <div class="kpi-card"><div class="k-val num">${hake}</div><div class="k-lbl">مكسب التعلم المعياري (Hake)</div></div>
+        <div class="kpi-card"><div class="k-val num">${avgPost === null ? '—' : avgPost + '%'}</div><div class="k-lbl">متوسط البعدي</div>${avgPost === null ? '<div class="k-lbl">لا توجد محاولات بعدية بعد</div>' : ''}</div>
+        <div class="kpi-card"><div class="k-val num">${hake === null ? '—' : hake}</div><div class="k-lbl">مكسب التعلم المعياري (Hake)</div>${hake === null ? '<div class="k-lbl">لا توجد محاولات بعدية بعد</div>' : ''}</div>
         <div class="kpi-card"><div class="k-val num">${avgMins} د</div><div class="k-lbl">متوسط زمن الرحلة</div></div>
       </div>
       <div class="paper-card">
         <h3>مقارنة الأداء (قبل / بعد)</h3>
-        <p style="font-size:13px;color:var(--ink2)">لوحظ تحسن مصاحب في متوسط الأداء من <strong class="num">${avgPre}%</strong> إلى <strong class="num">${avgPost}%</strong> بمكسب تعلّم معياري <strong class="num">${hake}</strong>.</p>
+        ${postRecs.length ? `<p style="font-size:13px;color:var(--ink2)">لوحظ تحسن مصاحب في متوسط الأداء من <strong class="num">${avgPrePost}%</strong> إلى <strong class="num">${avgPost}%</strong> بمكسب تعلّم معياري <strong class="num">${hake}</strong>.</p>
         <div style="display:flex;gap:14px;font-size:12px;margin-bottom:10px"><span>🟨 القبلي</span><span>🟩 البعدي</span></div>
-        ${bars}
+        ${bars}` : '<p style="font-size:13px;color:var(--ink2)">ستظهر المقارنة بعد إكمال أول اختبار إتقان</p>'}
       </div>
     `;
   }
@@ -453,6 +456,7 @@
             </tbody>
           </table>
         </div>
+        ${(() => { const dem = recs.flatMap(r => (r.lv && r.lv.path ? r.lv.path : []).filter(x => x.reason === 'demoted').map(x => ({ name: r.s.name, level: x.level }))); return dem.length ? `<p style="margin-top:12px">رجوع لمستوى أدنى (demoted): ${dem.map(d => `${d.name} ← المستوى ${d.level}`).join(' · ')}</p>` : ''; })()}
       </div>
     `;
   }
@@ -637,6 +641,7 @@
       </div>
       <p><strong>الأوسمة:</strong> ${(r.bd || []).map(id => DATA.badges.find(b => b.id === id)?.title || id).join(' · ') || '—'}</p>
       <p><strong>البطاقات العلاجية المفتوحة:</strong> ${(r.lv.rem || []).map(x => x.concept).join('، ') || 'لا يوجد'}</p>
+      <p><strong>مسار الرحلة:</strong> ${(r.lv.path || []).map(x => `المستوى ${x.level} (${x.reason === 'demoted' ? 'رجوع لمستوى أدنى' : x.reason})`).join(' ← ') || '—'}</p>
       <div class="data-table-wrap" style="max-height:240px;overflow-y:auto">
         <table class="data-table">
           <thead><tr><th>السؤال</th><th>المفهوم</th><th>النتيجة</th><th>الثقة</th></tr></thead>
@@ -651,14 +656,14 @@
   // 9. التقارير A4
   function renderReportsTab(el, recs) {
     const avgPre = avg(recs.map(r => r.dg.pct || 0));
-    const avgPost = avg(recs.map(r => r.ms.bestPct || 0));
+    const _post = recs.filter(r => r.ms && (r.ms.attempts > 0 || r.ms.completed)); const avgPost = _post.length ? avg(_post.map(r => r.ms.bestPct || 0)) : null;
     el.innerHTML = `
       <div class="no-print" style="margin-bottom:14px">
         <button id="btnPrintClassRep" type="button" class="btn btn-primary">🖨 طباعة تقرير الصف (A4)</button>
       </div>
       <div class="cert-sheet">
         <h2 style="color:#0E3B6E;margin-top:0">تقرير أداء الصف – ورشة الروبوت (درس الرجل الآلي)</h2>
-        <p>عدد الطلبة: <strong class="num">${recs.length}</strong> · متوسط الاختبار القبلي: <strong class="num">${avgPre}%</strong> · متوسط اختبار الإتقان: <strong class="num">${avgPost}%</strong> · مكسب التعلم المعياري: <strong class="num">${hakeGain(avgPre, avgPost)}</strong>.</p>
+        <p>عدد الطلبة: <strong class="num">${recs.length}</strong> · متوسط الاختبار القبلي: <strong class="num">${avgPre}%</strong> · متوسط اختبار الإتقان: <strong class="num">${avgPost === null ? '—' : avgPost + '%'}</strong> · مكسب التعلم المعياري: <strong class="num">${hakeGain(avgPre, avgPost) === null ? '—' : hakeGain(avgPre, avgPost)}</strong>.</p>
         <p>لوحظ تحسن مصاحب في استيعاب المفاهيم الستة لدى الطلبة المشاركين في المسار التكيفي.</p>
         <div class="data-table-wrap">
           <table class="data-table">
@@ -758,14 +763,14 @@
 
     const wb = XLSX.utils.book_new();
     const avgPre = avg(recs.map(r => r.dg.pct || 0));
-    const avgPost = avg(recs.map(r => r.ms.bestPct || 0));
+    const _post = recs.filter(r => r.ms && (r.ms.attempts > 0 || r.ms.completed)); const avgPost = _post.length ? avg(_post.map(r => r.ms.bestPct || 0)) : null;
 
     // 1. ملخص
     const wsSummary = XLSX.utils.json_to_sheet([
       { 'المؤشر': 'عدد الطلاب', 'القيمة': recs.length },
       { 'المؤشر': 'متوسط القبلي (%)', 'القيمة': avgPre },
-      { 'المؤشر': 'متوسط البعدي (%)', 'القيمة': avgPost },
-      { 'المؤشر': 'مكسب التعلم المعياري (Hake)', 'القيمة': hakeGain(avgPre, avgPost) }
+      { 'المؤشر': 'متوسط البعدي (%)', 'القيمة': avgPost === null ? '—' : avgPost },
+      { 'المؤشر': 'مكسب التعلم المعياري (Hake)', 'القيمة': hakeGain(avgPre, avgPost) === null ? '—' : hakeGain(avgPre, avgPost) }
     ]);
     XLSX.utils.book_append_sheet(wb, wsSummary, 'ملخص');
 
@@ -809,4 +814,9 @@
     XLSX.writeFile(wb, 'ROBO8_Teacher_Report.xlsx');
     showToast('تم تصدير ملف Excel بنجاح');
   });
+
+  // استعادة جلسة محفوظة بعد تعريف كل الدوال والثوابت
+  if (sessionStorage.getItem(SESSION_AUTH) === '1') {
+    initDashboard(true);
+  }
 })();

@@ -996,7 +996,8 @@
             <textarea id="refHard" class="input-box" rows="2" placeholder="اختياري..."></textarea>
           </div>
           <div style="display:flex;gap:10px;flex-wrap:wrap">
-            ${!passed ? `<button id="btnRetryLvl" type="button" class="btn btn-primary">إعادة المحاولة في هذا المستوى</button>` : ''}
+            ${!passed && curLvl > 1 && (state.levels.failStreak && state.levels.failStreak[curLvl] >= 2) ? `<button id="btnDemoteLvl" type="button" class="btn btn-primary">الرجوع للمستوى ${curLvl - 1} مع بطاقة علاجية ←</button>` : ''}
+            ${!passed ? `<button id="btnRetryLvl" type="button" class="btn ${curLvl > 1 && state.levels.failStreak && state.levels.failStreak[curLvl] >= 2 ? '' : 'btn-primary'}">إعادة المحاولة في هذا المستوى</button>` : ''}
             ${passed && curLvl < 4 ? `<button id="btnNextLvl" type="button" class="btn btn-primary">الصعود للمستوى الأعلى ←</button>` : ''}
             ${canGoMissions ? `<button id="btnGoMissions" type="button" class="btn btn-ok">الانتقال إلى المهمات العملية ←</button>` : ''}
           </div>
@@ -1011,6 +1012,21 @@
         E.saveState(state);
       };
 
+      const demoteBtn = document.getElementById('btnDemoteLvl');
+      if (demoteBtn) demoteBtn.addEventListener('click', () => {
+        saveRef();
+        const downLvl = curLvl - 1;
+        const wrong = (state.levels.answers || []).filter(a => !a.ok);
+        const weakest = wrong.length ? wrong[wrong.length - 1].concept : 'C1';
+        state.levels.remedialShown.push({ concept: weakest, at: new Date().toISOString() });
+        state.levels.current = downLvl;
+        state.levels.failStreak[curLvl] = 0;
+        state.levels.pathHistory.push({ level: downLvl, at: new Date().toISOString(), reason: 'demoted' });
+        E.saveState(state);
+        levelSession = { level: downLvl, qIdx: 0, correct: 0, pendingRemedial: { concept: weakest, phase: 'card' }, showReflection: false };
+        updateHud();
+        renderLevels();
+      });
       const retryBtn = document.getElementById('btnRetryLvl');
       if (retryBtn) retryBtn.addEventListener('click', () => {
         saveRef();
@@ -1039,6 +1055,9 @@
     }
 
     if (levelSession.qIdx >= qList.length) {
+      state.levels.failStreak = state.levels.failStreak || {};
+      if (levelSession.correct < 5) state.levels.failStreak[curLvl] = (state.levels.failStreak[curLvl] || 0) + 1;
+      else state.levels.failStreak[curLvl] = 0;
       if (levelSession.correct >= 5) {
         if (!state.levels.completedLevels.includes(curLvl)) state.levels.completedLevels.push(curLvl);
         addPart(rank.part);
@@ -1203,11 +1222,24 @@
             <p style="margin:6px 0 0">${weak.map(c => DATA.meta.concepts[c]).join('، ') || 'مراجعة عامة للدرس'}</p>
           </div>
           <div style="display:flex;gap:10px;flex-wrap:wrap">
-            <button id="btnRetryMastery" type="button" class="btn btn-primary">محاولة ثانية بأسئلة مخلوطة ←</button>
+            ${state.mastery.attempts >= 2 && state.levels.current > 1 ? `<button id="btnDemoteMastery" type="button" class="btn btn-primary">الرجوع للمستوى ${state.levels.current - 1} مع بطاقة علاجية ←</button>` : ''}
+            <button id="btnRetryMastery" type="button" class="btn ${state.mastery.attempts >= 2 && state.levels.current > 1 ? '' : 'btn-primary'}">محاولة ثانية بأسئلة مخلوطة ←</button>
             <button id="btnBackLevels" type="button" class="btn">العودة لمراحل البناء</button>
           </div>
         </div>
       `;
+      const demoteM = document.getElementById('btnDemoteMastery');
+      if (demoteM) demoteM.addEventListener('click', () => {
+        const downLvl = state.levels.current - 1;
+        const weakest = weak[0] || 'C1';
+        state.levels.remedialShown.push({ concept: weakest, at: new Date().toISOString() });
+        state.levels.current = downLvl;
+        state.levels.pathHistory.push({ level: downLvl, at: new Date().toISOString(), reason: 'demoted' });
+        E.saveState(state);
+        masterySession = { questions: [], qIdx: 0, answers: [] };
+        levelSession = { level: downLvl, qIdx: 0, correct: 0, pendingRemedial: { concept: weakest, phase: 'card' }, showReflection: false };
+        goStep('levels');
+      });
       document.getElementById('btnRetryMastery').addEventListener('click', () => {
         masterySession = { questions: E.shuffle(DATA.mastery), qIdx: 0, answers: [] };
         renderMastery();
